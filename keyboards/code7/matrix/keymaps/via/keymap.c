@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 #include QMK_KEYBOARD_H
-#include "eeprom.h"
 #include "color.h"
 #include "rgb_matrix_direct.h"
 
@@ -16,7 +15,7 @@ typedef struct {
     color_t color[RGB_MATRIX_LED_COUNT];
 } config_t;
 
-static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE == sizeof(config_t), "VIA EEPROM custom configuration size must match configuration size");
+static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE == sizeof(config_t), "VIA EEPROM custom configuration size must match configuration structure size");
 
 enum values {
     brightness = 1,
@@ -35,13 +34,13 @@ static bool suspended;
 static config_t config = {.brightness = 255};
 
 static void save(void) {
-    eeprom_update_block(&config, (void*) VIA_EEPROM_CUSTOM_CONFIG_ADDR, VIA_EEPROM_CUSTOM_CONFIG_SIZE);
+    via_update_custom_config(&config, 0, VIA_EEPROM_CUSTOM_CONFIG_SIZE);
 }
 
 static void update(void) {
     if (!initialized) {
         rgb_matrix_direct_init();
-        eeprom_read_block(&config, (void*) VIA_EEPROM_CUSTOM_CONFIG_ADDR, VIA_EEPROM_CUSTOM_CONFIG_SIZE);
+        via_read_custom_config(&config, 0, VIA_EEPROM_CUSTOM_CONFIG_SIZE);
         initialized = true;
     }
 
